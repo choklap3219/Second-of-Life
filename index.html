@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>วันละวิ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0e5c50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="วันละวิ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#e9eeec; --surface:#f7f9f8; --surface-2:#dde5e2; --ink:#15201d; --muted:#5b6865;
+  --teal:#0e5c50; --teal-soft:#cfe3dd; --on-teal:#ffffff; --amber:#d9902a; --danger:#a8322a;
+  --line:#c9d3cf; --film:#1b2624; --film-hole:#e9eeec;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1514; --surface:#172020; --surface-2:#212c2a; --ink:#e4ece9; --muted:#93a19d;
+    --teal:#4fc2a8; --teal-soft:#1d3a34; --on-teal:#0b1a17; --amber:#f0aa48; --danger:#f08a80;
+    --line:#2b3835; --film:#060908; --film-hole:#1f2a28;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,"Sukhumvit Set","Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.offscreen{position:fixed;left:-10px;top:-10px;width:2px;height:2px;opacity:.01;pointer-events:none}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:11px;background:var(--teal);color:var(--on-teal);display:grid;place-items:center;font-weight:800;font-size:24px;position:relative;overflow:hidden}
+.logo::before,.logo::after{content:"";position:absolute;left:5px;right:5px;height:4px;background:repeating-linear-gradient(90deg,var(--on-teal) 0 4px,transparent 4px 8px);opacity:.55}
+.logo::before{top:4px}.logo::after{bottom:4px}
+h1{margin:0;font-size:22px;letter-spacing:-.01em;line-height:1.1}
+.stats{margin:2px 0 0;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.banner{background:var(--teal-soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+
+/* tabs */
+.tab{display:none}.tab.active{display:block}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.row.end{justify-content:flex-end}
+.btn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;min-height:46px}
+.btn.primary{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.btn.danger{color:var(--danger);border-color:transparent}
+.btn.danger.armed{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.grow{flex:1}
+
+/* day */
+.dayhead{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.navbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:22px;cursor:pointer;flex:none}
+.navbtn:disabled{opacity:.3;cursor:default}
+.daytitle{flex:1;text-align:center}
+.daynum{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.daysub{font-size:15px;color:var(--muted);margin-top:4px}
+.chip{display:inline-block;margin-top:8px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.chip.ok{background:var(--teal-soft);color:var(--teal)}
+.stage{position:relative;background:#000;border-radius:12px;overflow:hidden}
+.stage video,.stage img{display:block;width:100%;max-height:56vh;object-fit:contain;background:#000}
+.note{margin:12px 0 0;font-size:15px}
+.pick{display:flex;flex-direction:column;gap:10px}
+.pickbtn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;padding:16px;font-weight:700;cursor:pointer;border:1px dashed var(--muted);min-height:58px}
+.pickbtn.main{background:var(--teal);color:var(--on-teal);border:none;font-size:17px}
+.pickbtn svg{width:22px;height:22px}
+.hint{font-size:14px;color:var(--muted);margin:12px 0 0}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+input[type=text],input[type=date],select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;min-height:46px}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--teal)}
+.trimlabel{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+label.field{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+
+/* calendar: the film strip */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calhead h2{margin:0;font-size:20px}
+.film{background:var(--film);border-radius:14px;padding:16px 10px;position:relative}
+.film::before,.film::after{content:"";position:absolute;left:10px;right:10px;height:6px;background:repeating-linear-gradient(90deg,var(--film-hole) 0 8px,transparent 8px 16px);border-radius:2px;opacity:.9}
+.film::before{top:5px}.film::after{bottom:5px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px;color:#8fa09b;font-size:12px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cell{aspect-ratio:1;border-radius:6px;border:none;background:#25312e;color:#c9d6d2;font-size:13px;font-variant-numeric:tabular-nums;position:relative;cursor:pointer;background-size:cover;background-position:center;padding:0}
+.cell span{position:absolute;left:4px;top:2px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.cell.has{color:#fff}
+.cell.today{box-shadow:inset 0 0 0 2px var(--amber)}
+.cell.future{opacity:.3;cursor:default}
+.cell.blank{background:transparent;cursor:default}
+.calfoot{margin-top:12px;font-size:14px;color:var(--muted)}
+
+/* movie */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 4px;font-size:14px;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.summary{margin:14px 0 0;font-size:15px}
+.progress{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+#movieCanvas{width:100%;border-radius:12px;background:#000;display:block;margin-top:14px}
+.result video{width:100%;border-radius:12px;background:#000;margin-top:14px}
+.result a{display:flex;justify-content:center;align-items:center;text-decoration:none}
+.opts{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+
+/* settings */
+.set h3{margin:0 0 4px;font-size:16px}
+.set p{margin:0;font-size:14px;color:var(--muted)}
+.set section{padding:14px 0;border-top:1px solid var(--line)}
+.set section:first-child{border-top:none;padding-top:0}
+
+/* bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--muted);padding:6px 0;cursor:pointer;min-height:52px}
+nav.bottom button svg{width:24px;height:24px}
+nav.bottom button.active{color:var(--teal);font-weight:700}
+
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">1</div>
+      <div><h1>วันละวิ</h1><p class="stats" id="stats">กำลังโหลด…</p></div>
+    </div>
+  </header>
+  <div id="memBanner" class="banner" hidden>เปิดนอก Claude จึงเก็บข้อมูลไว้ชั่วคราว ข้อมูลจะหายเมื่อปิดหน้านี้</div>
+
+  <main>
+    <!-- DAY -->
+    <section id="tab-day" class="tab active" aria-label="บันทึก">
+      <div class="panel">
+        <div class="dayhead">
+          <button class="navbtn" id="prevDay" aria-label="วันก่อนหน้า">‹</button>
+          <div class="daytitle">
+            <div class="daynum" id="dayNum"></div>
+            <div class="daysub" id="daySub"></div>
+            <div class="chip" id="dayChip"></div>
+          </div>
+          <button class="navbtn" id="nextDay" aria-label="วันถัดไป">›</button>
+        </div>
+
+        <div id="existing" hidden>
+          <div class="stage"><video id="exVideo" playsinline controls loop></video></div>
+          <p class="note" id="exNote"></p>
+          <div class="row">
+            <button class="btn grow" id="replaceBtn">เปลี่ยนคลิป</button>
+            <button class="btn danger" id="deleteBtn">ลบคลิป</button>
+          </div>
+        </div>
+
+        <div id="picker">
+          <div class="pick">
+            <label class="pickbtn main">
+              <input type="file" accept="video/*" capture="environment" id="camInput" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>
+              ถ่ายวิดีโอ
+            </label>
+            <label class="pickbtn">
+              <input type="file" accept="video/*,image/*" id="libInput" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+              เลือกวิดีโอหรือรูปจากเครื่อง
+            </label>
+          </div>
+          <p class="hint">ถ่ายยาวเท่าไรก็ได้ แล้วค่อยเลือกช่วง <b class="durTxt">1</b> วินาทีที่ชอบที่สุดของวัน</p>
+          <div class="row" id="cancelReplaceRow" hidden><button class="btn grow" id="cancelReplace">กลับไปดูคลิปเดิม</button></div>
+        </div>
+
+        <div id="editor" hidden>
+          <div class="stage"><video id="edVideo" playsinline preload="auto"></video><img id="edImg" alt="รูปที่เลือก" hidden></div>
+          <div id="trimBox">
+            <label class="field" for="trim">เลื่อนเพื่อเลือกช่วงเวลา</label>
+            <input type="range" id="trim" min="0" max="0" step="0.05" value="0">
+            <div class="trimlabel" id="trimLabel"></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="previewBtn">▶ ดูช่วงที่เลือก</button>
+            <label class="check" id="audioWrap"><input type="checkbox" id="keepAudio" checked> เก็บเสียง</label>
+          </div>
+          <label class="field" for="noteInput">โน้ตของวันนี้ (ไม่ใส่ก็ได้)</label>
+          <input type="text" id="noteInput" maxlength="60" placeholder="เช่น กินข้าวกับแม่">
+          <div class="row">
+            <button class="btn" id="cancelEdit">ยกเลิก</button>
+            <button class="btn primary grow" id="saveBtn">บันทึกคลิป</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="tab-cal" class="tab" aria-label="ปฏิทิน">
+      <div class="calhead">
+        <button class="navbtn" id="prevMonth" aria-label="เดือนก่อนหน้า">‹</button>
+        <h2 id="monthLabel"></h2>
+        <button class="navbtn" id="nextMonth" aria-label="เดือนถัดไป">›</button>
+      </div>
+      <div class="film">
+        <div class="wk"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
+        <div class="grid" id="calGrid"></div>
+      </div>
+      <p class="calfoot" id="calFoot"></p>
+    </section>
+
+    <!-- MOVIE -->
+    <section id="tab-movie" class="tab" aria-label="ทำหนัง">
+      <div class="panel">
+        <h2 style="margin:0 0 12px;font-size:20px">รวมคลิปเป็นหนัง</h2>
+        <div class="seg" id="rangeSeg">
+          <button data-r="month" class="on">เดือนนี้</button>
+          <button data-r="year">ปีนี้</button>
+          <button data-r="all">ทั้งหมด</button>
+          <button data-r="custom">เลือกเอง</button>
+        </div>
+        <div class="two" id="customRange" hidden style="margin-top:10px">
+          <div><label class="field" for="fromDate">ตั้งแต่</label><input type="date" id="fromDate"></div>
+          <div><label class="field" for="toDate">ถึง</label><input type="date" id="toDate"></div>
+        </div>
+        <div class="opts">
+          <label class="check"><input type="checkbox" id="optDate" checked> แสดงวันที่บนคลิป</label>
+          <label class="check"><input type="checkbox" id="optNote" checked> แสดงโน้ตบนคลิป</label>
+          <label class="check"><input type="checkbox" id="optAudio" checked> ใส่เสียงจากคลิป</label>
+        </div>
+        <p class="summary" id="movieSummary"></p>
+        <div class="row">
+          <button class="btn primary grow" id="makeBtn">สร้างหนัง</button>
+          <button class="btn" id="stopBtn" hidden>หยุด</button>
+        </div>
+        <div class="progress" id="progWrap" hidden><i id="progBar"></i></div>
+        <p class="hint" id="progText" hidden></p>
+        <canvas id="movieCanvas" hidden></canvas>
+        <div class="result" id="result" hidden>
+          <video id="resVideo" controls playsinline></video>
+          <div class="row">
+            <button class="btn primary grow" id="movieShare">ส่งไป Google Drive</button>
+            <a class="btn" id="dlLink" download>ดาวน์โหลด</a>
+          </div>
+          <p class="hint">ถ้าปุ่มดาวน์โหลดไม่ทำงาน ให้กดค้างที่วิดีโอหรือเปิดเมนูของวิดีโอแล้วเลือกบันทึก</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-set" class="tab" aria-label="ตั้งค่า">
+      <div class="panel set">
+        <section>
+          <h3>ความยาวคลิปต่อวัน</h3>
+          <p>ใช้กับคลิปที่บันทึกใหม่ คลิปเดิมไม่เปลี่ยน</p>
+          <div class="seg" id="durSeg" style="margin-top:10px">
+            <button data-d="1">1 วิ</button><button data-d="1.5">1.5 วิ</button><button data-d="2">2 วิ</button><button data-d="3">3 วิ</button>
+          </div>
+        </section>
+        <section>
+          <h3>สัดส่วนภาพ</h3>
+          <p>ภาพจะถูกครอปให้เต็มกรอบ ควรเลือกครั้งเดียวแล้วใช้ตลอด</p>
+          <div class="seg" id="aspSeg" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">
+            <button data-a="16:9">แนวนอน</button><button data-a="9:16">แนวตั้ง</button><button data-a="1:1">จัตุรัส</button>
+          </div>
+        </section>
+        <section>
+          <h3>สำรองข้อมูลไป Google Drive</h3>
+          <p>รวมคลิปเป็นไฟล์สำรองไฟล์เดียว แล้วส่งเข้า Google Drive ผ่านเมนูแชร์ของเครื่อง หรือดาวน์โหลดแล้วอัปโหลดเอง</p>
+          <p id="bkLast" style="margin-top:6px"></p>
+          <div class="seg" id="bkSeg" style="margin-top:10px;grid-template-columns:repeat(3,1fr)">
+            <button data-r="month" class="on">เดือนนี้</button><button data-r="year">ปีนี้</button><button data-r="all">ทั้งหมด</button>
+          </div>
+          <div class="row"><button class="btn primary grow" id="bkMake">สร้างไฟล์สำรอง</button></div>
+          <div id="bkReady" hidden>
+            <p class="hint" id="bkInfo"></p>
+            <div class="row">
+              <button class="btn primary grow" id="bkShare">ส่งไป Google Drive</button>
+              <button class="btn" id="bkDl">ดาวน์โหลด</button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="btn grow" style="display:flex;align-items:center;justify-content:center;cursor:pointer">
+              <input type="file" accept=".json,application/json" id="bkIn" hidden>กู้คืนจากไฟล์สำรอง
+            </label>
+          </div>
+          <p class="hint">ตอนกู้คืน ให้เลือก Google Drive ในหน้าต่างเลือกไฟล์ วันที่มีคลิปอยู่แล้วจะไม่ถูกเขียนทับ</p>
+        </section>
+        <section>
+          <h3>ข้อมูลของคุณ</h3>
+          <p id="storeInfo"></p>
+          <div class="row"><button class="btn danger" id="wipeBtn">ลบคลิปทั้งหมด</button></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom" aria-label="เมนูหลัก">
+    <div class="in">
+      <button data-tab="day" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>บันทึก</button>
+      <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>ปฏิทิน</button>
+      <button data-tab="movie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></svg>ทำหนัง</button>
+      <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>ตั้งค่า</button>
+    </div>
+  </nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => keyOf(new Date());
+const parseKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (k,n) => { const d=parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const monthOf = k => k.slice(0,7);
+const thai = (k,o) => parseKey(k).toLocaleDateString('th-TH',o);
+
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3200); }
+
+function armButton(btn, label, armedLabel, action){
+  let armed=false, timer;
+  btn.addEventListener('click', async ()=>{
+    if(!armed){ armed=true; btn.classList.add('armed'); btn.textContent=armedLabel; timer=setTimeout(()=>{armed=false;btn.classList.remove('armed');btn.textContent=label},3000); return; }
+    clearTimeout(timer); armed=false; btn.classList.remove('armed'); btn.textContent=label; await action();
+  });
+}
+
+/* ---------- storage ----------
+   'idb'    : IndexedDB on this device (GitHub Pages / home-screen app)
+   'claude' : Claude artifact storage (when opened inside Claude)
+   'mem'    : temporary, lost on close (fallback only) */
+let backend = (window.storage && window.storage.get) ? 'claude' : ('indexedDB' in window ? 'idb' : 'mem');
+let hasStore = backend!=='mem';
+const mem = new Map();
+let dbP=null;
+function db(){
+  if(!dbP) dbP=new Promise((res,rej)=>{
+    const r=indexedDB.open('wan-la-wi',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+  return dbP;
+}
+function idb(mode,fn){
+  return db().then(d=>new Promise((res,rej)=>{
+    const tx=d.transaction('kv',mode), req=fn(tx.objectStore('kv'));
+    tx.oncomplete=()=>res(req?req.result:undefined); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
+  }));
+}
+async function sget(key){
+  try{
+    if(backend==='idb'){ const s=await idb('readonly',st=>st.get(key)); return s ? JSON.parse(s) : null; }
+    if(backend==='claude'){ const r=await window.storage.get(key,false); return r ? JSON.parse(r.value) : null; }
+    return mem.has(key) ? JSON.parse(mem.get(key)) : null;
+  }catch(e){ return null; }
+}
+async function sset(key,val){
+  const s=JSON.stringify(val);
+  try{
+    if(backend==='idb'){ await idb('readwrite',st=>st.put(s,key)); return true; }
+    if(backend==='claude'){ const r=await window.storage.set(key,s,false); return !!r; }
+    mem.set(key,s); return true;
+  }catch(e){ console.error(e); return false; }
+}
+async function sdel(key){
+  try{
+    if(backend==='idb') await idb('readwrite',st=>st.delete(key));
+    else if(backend==='claude') await window.storage.delete(key,false);
+    else mem.delete(key);
+  }catch(e){}
+}
+
+/* ---------- state ---------- */
+const state = {
+  settings:{ dur:1, aspect:'16:9' },
+  index:[],            // sorted list of dates that have clips
+  thumbs:{},           // 'YYYY-MM' -> { date: {t, n} }
+  sel: todayKey(),
+  cal: (()=>{ const d=new Date(); return [d.getFullYear(), d.getMonth()]; })(),
+  pending:null, busy:false, range:'month', cancel:false
+};
+
+async function getThumbs(m){
+  if(!state.thumbs[m]) state.thumbs[m] = (await sget('thumbs:'+m)) || {};
+  return state.thumbs[m];
+}
+
+/* ---------- media helpers ---------- */
+function once(el, ev, ms=15000){
+  return new Promise((res,rej)=>{
+    const t=setTimeout(()=>{clean();rej(new Error('ไฟล์โหลดช้าเกินไป'))},ms);
+    const ok=()=>{clean();res()}, bad=()=>{clean();rej(new Error('เปิดไฟล์นี้ไม่ได้'))};
+    function clean(){clearTimeout(t);el.removeEventListener(ev,ok);el.removeEventListener('error',bad)}
+    el.addEventListener(ev,ok); el.addEventListener('error',bad);
+  });
+}
+async function safePlay(v){ try{ await v.play(); }catch(e){ v.muted=true; await v.play(); } }
+let AC=null;
+function getAC(){ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; AC=new C(); } return AC; }
+function outSize(){ const a=state.settings.aspect; if(a==='9:16') return [480,854]; if(a==='1:1') return [640,640]; return [854,480]; }
+function drawCover(ctx,src,sw,sh,W,H,zoom=1){
+  if(!sw||!sh) return;
+  const s=Math.max(W/sw,H/sh)*zoom, dw=sw*s, dh=sh*s;
+  ctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);
+}
+function pickMime(){
+  if(!window.MediaRecorder) return null;
+  const c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(const m of c) if(MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+function makeRecorder(stream){
+  const mime=pickMime();
+  if(mime===null) throw new Error('เบราว์เซอร์นี้บันทึกวิดีโอไม่ได้ ลองใช้ Chrome หรือ Safari รุ่นใหม่');
+  const opts={videoBitsPerSecond:2000000,audioBitsPerSecond:96000}; if(mime) opts.mimeType=mime;
+  const rec=new MediaRecorder(stream,opts), chunks=[];
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  return {
+    start:()=>rec.start(250),
+    finish:()=>new Promise(res=>{ rec.onstop=()=>res(new Blob(chunks,{type:(rec.mimeType||mime||'video/webm').split(';')[0]})); rec.stop(); })
+  };
+}
+function drawUntil(draw,done,maxMs){
+  return new Promise(res=>{ const t0=performance.now(); const tick=()=>{ draw(); if(done()||performance.now()-t0>maxMs){res();return;} requestAnimationFrame(tick); }; tick(); });
+}
+function makeThumb(canvas){
+  const w=160, h=Math.round(160*canvas.height/canvas.width), c=document.createElement('canvas');
+  c.width=w; c.height=h; c.getContext('2d').drawImage(canvas,0,0,w,h);
+  return c.toDataURL('image/jpeg',0.6);
+}
+const blobToB64 = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(b); });
+function b64ToBlob(b64,mime){ const bin=atob(b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:mime}); }
+
+/* ---------- clip extraction ---------- */
+let edSrc=null;
+async function extractVideo(v,start,dur,withAudio){
+  const [W,H]=outSize(), cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const ctx=cv.getContext('2d');
+  v.pause();
+  if(Math.abs(v.currentTime-start)>0.02){ v.currentTime=start; await once(v,'seeked'); }
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H); drawCover(ctx,v,v.videoWidth,v.videoHeight,W,H);
+  const thumb=makeThumb(cv);
+  const stream=cv.captureStream(30);
+  let dest=null;
+  if(withAudio){
+    try{
+      const ac=getAC();
+      if(!edSrc){ edSrc=ac.createMediaElementSource(v); edSrc.connect(ac.destination); }
+      dest=ac.createMediaStreamDestination(); edSrc.connect(dest);
+      const at=dest.stream.getAudioTracks()[0]; if(at) stream.addTrack(at);
+    }catch(e){ console.warn(e); }
+  }
+  v.muted=false;
+  const rec=makeRecorder(stream); rec.start();
+  await safePlay(v);
+  await drawUntil(()=>{ ctx.fillRect(0,0,W,H); drawCover(ctx,v,v.videoWidth,v.videoHeight,W,H); },
+                  ()=>v.currentTime>=start+dur||v.ended, (dur+6)*1000);
+  v.pause();
+  const blob=await rec.finish();
+  if(dest){ try{ edSrc.disconnect(dest); }catch(e){} }
+  stream.getVideoTracks().forEach(t=>t.stop());
+  v.currentTime=start;
+  return {blob,thumb};
+}
+async function extractImage(img,dur){
+  const [W,H]=outSize(), cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const ctx=cv.getContext('2d'); ctx.fillStyle='#000';
+  ctx.fillRect(0,0,W,H); drawCover(ctx,img,img.naturalWidth,img.naturalHeight,W,H);
+  const thumb=makeThumb(cv);
+  const stream=cv.captureStream(30), rec=makeRecorder(stream); rec.start();
+  const t0=performance.now();
+  await drawUntil(()=>{ const p=Math.min(1,(performance.now()-t0)/(dur*1000)); ctx.fillRect(0,0,W,H); drawCover(ctx,img,img.naturalWidth,img.naturalHeight,W,H,1+0.06*p); },
+                  ()=>performance.now()-t0>=dur*1000, (dur+3)*1000);
+  const blob=await rec.finish(); stream.getVideoTracks().forEach(t=>t.stop());
+  return {blob,thumb};
+}
+
+/* ---------- saving ---------- */
+async function saveClip(date,blob,thumb,note,dur){
+  const data=await blobToB64(blob);
+  const ok=await sset('clip:'+date,{mime:blob.type,data,note,dur,created:Date.now()});
+  if(!ok) throw new Error('พื้นที่เก็บข้อมูลไม่พอหรือบันทึกไม่ได้');
+  const m=monthOf(date), th=await getThumbs(m); th[date]={t:thumb,n:note};
+  await sset('thumbs:'+m,th);
+  if(!state.index.includes(date)){ state.index.push(date); state.index.sort(); await sset('index',state.index); }
+}
+async function deleteClip(date){
+  await sdel('clip:'+date);
+  const m=monthOf(date), th=await getThumbs(m); delete th[date]; await sset('thumbs:'+m,th);
+  state.index=state.index.filter(d=>d!==date); await sset('index',state.index);
+}
+
+/* ---------- stats ---------- */
+function renderStats(){
+  const set=new Set(state.index); let d=todayKey(), streak=0;
+  if(!set.has(d)) d=addDays(d,-1);
+  while(set.has(d)){ streak++; d=addDays(d,-1); }
+  const total=state.index.length;
+  $('#stats').textContent = total ? `${total} วันที่บันทึกไว้ · ต่อเนื่อง ${streak} วัน` : 'เริ่มบันทึกวินาทีแรกของคุณ';
+  const where = backend==='idb' ? 'ในมือถือเครื่องนี้เท่านั้น' : 'ในบัญชี Claude ของคุณ';
+  $('#storeInfo').textContent = hasStore
+    ? `มีคลิปทั้งหมด ${total} วัน เก็บไว้${where} ถ้าลบแอปหรือล้างข้อมูลเบราว์เซอร์ คลิปจะหาย จึงควรสำรองไป Google Drive ทุกเดือน`
+    : 'ตอนนี้เก็บข้อมูลไว้ชั่วคราวในหน้านี้เท่านั้น';
+}
+
+/* ---------- day view ---------- */
+let exUrl=null;
+async function renderDay(){
+  const k=state.sel, t=todayKey();
+  $('#dayNum').textContent = thai(k,{day:'numeric'});
+  $('#daySub').textContent = (k===t?'วันนี้ · ':'') + thai(k,{weekday:'long',month:'long',year:'numeric'});
+  $('#nextDay').disabled = k>=t;
+  closeEditor(false);
+  const has=state.index.includes(k), chip=$('#dayChip');
+  chip.textContent = has ? 'บันทึกแล้ว' : 'ยังไม่มีคลิป'; chip.classList.toggle('ok',has);
+  if(exUrl){ URL.revokeObjectURL(exUrl); exUrl=null; }
+  $('#cancelReplaceRow').hidden=true;
+  if(has){
+    const c=await sget('clip:'+k);
+    if(c && state.sel===k){
+      exUrl=URL.createObjectURL(b64ToBlob(c.data,c.mime));
+      $('#exVideo').src=exUrl; $('#exNote').textContent=c.note||''; $('#exNote').hidden=!c.note;
+      $('#existing').hidden=false; $('#picker').hidden=true; return;
+    }
+  }
+  $('#existing').hidden=true; $('#picker').hidden=false;
+}
+
+let edUrl=null;
+function openEditor(file){
+  const isImage=file.type.startsWith('image/');
+  state.pending={file,isImage};
+  if(edUrl) URL.revokeObjectURL(edUrl);
+  edUrl=URL.createObjectURL(file);
+  $('#picker').hidden=true; $('#existing').hidden=true; $('#editor').hidden=false;
+  $('#noteInput').value='';
+  const v=$('#edVideo'), img=$('#edImg');
+  if(isImage){
+    v.hidden=true; v.removeAttribute('src'); img.hidden=false; img.src=edUrl;
+    $('#trimBox').hidden=true; $('#previewBtn').hidden=true; $('#audioWrap').hidden=true;
+  }else{
+    img.hidden=true; v.hidden=false; v.src=edUrl; v.muted=false;
+    $('#trimBox').hidden=false; $('#previewBtn').hidden=false; $('#audioWrap').hidden=false;
+    $('#trim').value=0; $('#trimLabel').textContent='กำลังโหลดวิดีโอ…';
+    v.onloadedmetadata=()=>{ setupTrim(); };
+  }
+}
+function setupTrim(){
+  const v=$('#edVideo'), dur=state.settings.dur, len=isFinite(v.duration)?v.duration:dur;
+  const r=$('#trim'); r.max=Math.max(0,len-dur).toFixed(2);
+  if(+r.value>+r.max) r.value=r.max;
+  updateTrimLabel();
+}
+function updateTrimLabel(){
+  const v=$('#edVideo'), s=+$('#trim').value, d=state.settings.dur;
+  const len=isFinite(v.duration)?v.duration:0;
+  $('#trimLabel').textContent = `ช่วงที่เลือก ${s.toFixed(1)}–${(s+d).toFixed(1)} วิ จากทั้งหมด ${len.toFixed(1)} วิ`;
+}
+function closeEditor(rerender=true){
+  previewing=false;
+  const v=$('#edVideo'); v.pause(); v.removeAttribute('src'); v.load();
+  if(edUrl){ URL.revokeObjectURL(edUrl); edUrl=null; }
+  state.pending=null; $('#editor').hidden=true;
+  if(rerender) renderDay();
+}
+let previewing=false;
+async function previewRange(){
+  const v=$('#edVideo'), s=+$('#trim').value, d=state.settings.dur;
+  if(AC) await AC.resume();
+  previewing=true; v.currentTime=s;
+  await safePlay(v);
+  await drawUntil(()=>{}, ()=>!previewing||v.currentTime>=s+d||v.ended, (d+5)*1000);
+  v.pause(); v.currentTime=s; previewing=false;
+}
+
+/* ---------- calendar ---------- */
+async function renderCal(){
+  const [y,m]=state.cal, mk=`${y}-${pad(m+1)}`;
+  $('#monthLabel').textContent = new Date(y,m,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+  const now=new Date(); $('#nextMonth').disabled = y>now.getFullYear() || (y===now.getFullYear() && m>=now.getMonth());
+  const th=await getThumbs(mk), grid=$('#calGrid'); grid.innerHTML='';
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), t=todayKey();
+  for(let i=0;i<first;i++){ const b=document.createElement('div'); b.className='cell blank'; grid.appendChild(b); }
+  let passed=0;
+  for(let d=1; d<=days; d++){
+    const k=`${mk}-${pad(d)}`, b=document.createElement('button');
+    b.className='cell'; b.innerHTML=`<span>${d}</span>`;
+    b.setAttribute('aria-label', thai(k,{day:'numeric',month:'long'}) + (th[k]?' มีคลิป':''));
+    if(th[k]){ b.classList.add('has'); b.style.backgroundImage=`url(${th[k].t})`; }
+    if(k===t) b.classList.add('today');
+    if(k>t){ b.classList.add('future'); b.disabled=true; } else passed++;
+    b.onclick=()=>{ state.sel=k; switchTab('day'); };
+    grid.appendChild(b);
+  }
+  const n=Object.keys(th).length;
+  $('#calFoot').textContent = passed ? `บันทึกแล้ว ${n} จาก ${passed} วันของเดือนนี้ · แตะวันที่เพื่อดูหรือเติมคลิปย้อนหลัง` : '';
+}
+
+/* ---------- movie ---------- */
+function movieDates(){
+  const t=todayKey(); let from, to=t;
+  if(state.range==='month') from=t.slice(0,7)+'-01';
+  else if(state.range==='year') from=t.slice(0,4)+'-01-01';
+  else if(state.range==='all') from='0000-01-01';
+  else { from=$('#fromDate').value||'0000-01-01'; to=$('#toDate').value||t; }
+  return state.index.filter(d=>d>=from&&d<=to);
+}
+function renderMovieSummary(){
+  const n=movieDates().length;
+  $('#movieSummary').textContent = n ? `พบ ${n} คลิป หนังจะยาวประมาณ ${Math.round(n*state.settings.dur)} วินาที และใช้เวลาสร้างพอๆ กับความยาวหนัง` : 'ยังไม่มีคลิปในช่วงนี้ เริ่มจากบันทึกคลิปแรกที่แท็บบันทึก';
+  $('#makeBtn').disabled = !n || state.busy;
+}
+function drawOverlay(ctx,W,H,date,note,o){
+  const s=Math.min(W,H)/360, p=16*s;
+  ctx.save(); ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=8*s; ctx.fillStyle='#fff'; ctx.textBaseline='bottom';
+  let y=H-p;
+  if(o.date){ ctx.font=`700 ${18*s}px -apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif`; ctx.fillText(thai(date,{day:'numeric',month:'short',year:'numeric'}),p,y); y-=24*s; }
+  if(o.note&&note){ ctx.font=`500 ${15*s}px -apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif`; ctx.fillText(note,p,y); }
+  ctx.restore();
+}
+let player=null, playerSrc=null, resUrl=null;
+async function makeMovie(){
+  const dates=movieDates(); if(!dates.length) return;
+  const o={date:$('#optDate').checked, note:$('#optNote').checked, audio:$('#optAudio').checked};
+  state.busy=true; state.cancel=false;
+  $('#makeBtn').disabled=true; $('#stopBtn').hidden=false; $('#result').hidden=true;
+  $('#progWrap').hidden=false; $('#progText').hidden=false; $('#progBar').style.width='0%';
+  $('#progText').textContent='กำลังเตรียม… เปิดหน้านี้ค้างไว้จนเสร็จ';
+  const cv=$('#movieCanvas'), [W,H]=outSize(); cv.width=W; cv.height=H; cv.hidden=false;
+  const ctx=cv.getContext('2d'); ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  if(!player){ player=document.createElement('video'); player.playsInline=true; player.setAttribute('playsinline',''); player.className='offscreen'; document.body.appendChild(player); }
+  const stream=cv.captureStream(30); let dest=null;
+  try{
+    if(o.audio){
+      const ac=getAC(); await ac.resume();
+      if(!playerSrc) playerSrc=ac.createMediaElementSource(player);
+      dest=ac.createMediaStreamDestination(); playerSrc.connect(dest);
+      const at=dest.stream.getAudioTracks()[0]; if(at) stream.addTrack(at);
+      player.muted=false;
+    } else player.muted=true;
+    const rec=makeRecorder(stream); rec.start();
+    for(let i=0;i<dates.length && !state.cancel;i++){
+      const d=dates[i], c=await sget('clip:'+d); if(!c) continue;
+      const url=URL.createObjectURL(b64ToBlob(c.data,c.mime));
+      let ended=false; player.onended=()=>{ended=true};
+      player.src=url;
+      try{ await safePlay(player); }catch(e){ URL.revokeObjectURL(url); continue; }
+      await drawUntil(()=>{ if(player.videoWidth){ ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H); drawCover(ctx,player,player.videoWidth,player.videoHeight,W,H); drawOverlay(ctx,W,H,d,c.note,o); } },
+                      ()=>ended||state.cancel, ((c.dur||1)+4)*1000);
+      player.pause(); URL.revokeObjectURL(url);
+      $('#progBar').style.width=`${Math.round((i+1)/dates.length*100)}%`;
+      $('#progText').textContent=`กำลังรวมคลิป ${i+1} จาก ${dates.length}`;
+    }
+    const blob=await rec.finish();
+    if(state.cancel){ toast('หยุดสร้างหนังแล้ว'); }
+    else{
+      if(resUrl) URL.revokeObjectURL(resUrl);
+      resUrl=URL.createObjectURL(blob);
+      $('#resVideo').src=resUrl;
+      const ext=blob.type.includes('mp4')?'mp4':'webm';
+      const name=`wan-la-wi-${dates[0]}-to-${dates[dates.length-1]}.${ext}`;
+      $('#dlLink').href=resUrl; $('#dlLink').download=name;
+      state.movie={blob,name};
+      $('#result').hidden=false; toast('สร้างหนังเสร็จแล้ว');
+    }
+  }catch(e){ toast('สร้างหนังไม่สำเร็จ: '+e.message); }
+  finally{
+    if(dest){ try{ playerSrc.disconnect(dest); }catch(e){} }
+    stream.getVideoTracks().forEach(t=>t.stop());
+    state.busy=false; $('#stopBtn').hidden=true; cv.hidden=true; $('#progWrap').hidden=true; $('#progText').hidden=true;
+    renderMovieSummary();
+  }
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  document.querySelectorAll('#durSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.d===state.settings.dur));
+  document.querySelectorAll('#aspSeg button').forEach(b=>b.classList.toggle('on',b.dataset.a===state.settings.aspect));
+  document.querySelectorAll('.durTxt').forEach(e=>e.textContent=state.settings.dur);
+  renderBackupInfo();
+}
+
+/* ---------- tabs ---------- */
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+name));
+  document.querySelectorAll('nav.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  if(name==='day') renderDay();
+  if(name==='cal'){ const d=parseKey(state.sel); state.cal=[d.getFullYear(),d.getMonth()]; renderCal(); }
+  if(name==='movie') renderMovieSummary();
+  if(name==='set') renderSettings();
+  window.scrollTo(0,0);
+}
+
+/* ---------- wire up ---------- */
+document.querySelectorAll('nav.bottom button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('#prevDay').onclick=()=>{ state.sel=addDays(state.sel,-1); renderDay(); };
+$('#nextDay').onclick=()=>{ if(state.sel<todayKey()){ state.sel=addDays(state.sel,1); renderDay(); } };
+$('#prevMonth').onclick=()=>{ let [y,m]=state.cal; m--; if(m<0){m=11;y--;} state.cal=[y,m]; renderCal(); };
+$('#nextMonth').onclick=()=>{ let [y,m]=state.cal; m++; if(m>11){m=0;y++;} state.cal=[y,m]; renderCal(); };
+['#camInput','#libInput'].forEach(id=>$(id).addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) openEditor(f); }));
+$('#trim').addEventListener('input',()=>{ previewing=false; $('#edVideo').currentTime=+$('#trim').value; updateTrimLabel(); });
+$('#previewBtn').onclick=previewRange;
+$('#cancelEdit').onclick=()=>closeEditor(true);
+$('#replaceBtn').onclick=()=>{ $('#exVideo').pause(); $('#existing').hidden=true; $('#picker').hidden=false; $('#cancelReplaceRow').hidden=false; };
+$('#cancelReplace').onclick=()=>renderDay();
+armButton($('#deleteBtn'),'ลบคลิป','แตะอีกครั้งเพื่อลบ',async()=>{ await deleteClip(state.sel); renderStats(); renderDay(); toast('ลบคลิปแล้ว'); });
+$('#saveBtn').onclick=async()=>{
+  if(state.busy||!state.pending) return;
+  const keep=$('#keepAudio').checked && !state.pending.isImage;
+  if(keep){ try{ getAC().resume(); }catch(e){} }
+  state.busy=true; const btn=$('#saveBtn'); btn.disabled=true; btn.textContent='กำลังตัดคลิป…';
+  try{
+    const dur=state.settings.dur;
+    const res = state.pending.isImage
+      ? await extractImage($('#edImg'),dur)
+      : await extractVideo($('#edVideo'),+$('#trim').value,dur,keep);
+    btn.textContent='กำลังบันทึก…';
+    await saveClip(state.sel,res.blob,res.thumb,$('#noteInput').value.trim(),dur);
+    renderStats(); closeEditor(true); toast('บันทึกคลิปแล้ว');
+  }catch(e){ toast('บันทึกคลิปไม่สำเร็จ: '+e.message); }
+  finally{ state.busy=false; btn.disabled=false; btn.textContent='บันทึกคลิป'; }
+};
+document.querySelectorAll('#rangeSeg button').forEach(b=>b.onclick=()=>{
+  state.range=b.dataset.r;
+  document.querySelectorAll('#rangeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#customRange').hidden = state.range!=='custom';
+  renderMovieSummary();
+});
+['#fromDate','#toDate'].forEach(id=>$(id).addEventListener('change',renderMovieSummary));
+$('#makeBtn').onclick=makeMovie;
+$('#stopBtn').onclick=()=>{ state.cancel=true; };
+document.querySelectorAll('#durSeg button').forEach(b=>b.onclick=async()=>{ state.settings.dur=+b.dataset.d; await sset('settings',state.settings); renderSettings(); });
+document.querySelectorAll('#aspSeg button').forEach(b=>b.onclick=async()=>{ state.settings.aspect=b.dataset.a; await sset('settings',state.settings); renderSettings(); });
+armButton($('#wipeBtn'),'ลบคลิปทั้งหมด','แตะอีกครั้งเพื่อลบทั้งหมด',async()=>{
+  const months=new Set(state.index.map(monthOf));
+  for(const d of state.index) await sdel('clip:'+d);
+  for(const m of months) await sdel('thumbs:'+m);
+  state.index=[]; state.thumbs={}; await sset('index',[]);
+  renderStats(); toast('ลบคลิปทั้งหมดแล้ว');
+});
+
+/* ---------- backup to Google Drive ---------- */
+function fmtSize(b){ return b>1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(b/1024))+' KB'; }
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+// Opens the phone's share sheet so the person can pick Google Drive. Falls back to a download.
+async function shareToDrive(blob,name,type){
+  const file=new File([blob],name,{type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:name}); return true; }
+    catch(e){ if(e.name==='AbortError') return false; }
+  }
+  downloadBlob(blob,name);
+  toast('เครื่องนี้เปิดเมนูแชร์ไม่ได้ จึงดาวน์โหลดไฟล์แทน อัปโหลดเข้า Google Drive ได้เลย');
+  return false;
+}
+let bkRange='month', bkFile=null;
+function backupDates(){
+  const t=todayKey();
+  if(bkRange==='month') return state.index.filter(d=>d.startsWith(t.slice(0,7)));
+  if(bkRange==='year') return state.index.filter(d=>d.startsWith(t.slice(0,4)));
+  return state.index.slice();
+}
+async function buildBackup(){
+  const dates=backupDates();
+  if(!dates.length){ toast('ไม่มีคลิปในช่วงนี้'); return; }
+  const btn=$('#bkMake'); btn.disabled=true; $('#bkReady').hidden=true;
+  try{
+    // Build the JSON in pieces so a large backup doesn't become one giant string.
+    const parts=[`{"app":"wan-la-wi","version":1,"exported":${JSON.stringify(new Date().toISOString())},"settings":${JSON.stringify(state.settings)},"clips":{`];
+    let n=0;
+    for(let i=0;i<dates.length;i++){
+      btn.textContent=`กำลังรวม ${i+1}/${dates.length}`;
+      const d=dates[i], c=await sget('clip:'+d); if(!c) continue;
+      const th=(await getThumbs(monthOf(d)))[d];
+      parts.push((n?',':'')+JSON.stringify(d)+':'+JSON.stringify({...c,thumb:th?th.t:null}));
+      n++;
+    }
+    parts.push('}}');
+    const blob=new Blob(parts,{type:'application/json'});
+    const name=`wan-la-wi-backup-${dates[0]}-to-${dates[dates.length-1]}.json`;
+    bkFile={blob,name};
+    $('#bkInfo').textContent=`พร้อมแล้ว ${n} คลิป ขนาด ${fmtSize(blob.size)} ไฟล์ชื่อ ${name}`;
+    $('#bkReady').hidden=false;
+  }catch(e){ toast('สร้างไฟล์สำรองไม่สำเร็จ: '+e.message); }
+  finally{ btn.disabled=false; btn.textContent='สร้างไฟล์สำรอง'; }
+}
+async function markBackedUp(){
+  state.settings.lastBackup=Date.now(); await sset('settings',state.settings); renderBackupInfo();
+}
+function renderBackupInfo(){
+  const t=state.settings.lastBackup;
+  $('#bkLast').textContent = t ? `สำรองล่าสุด ${new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}` : 'ยังไม่เคยสำรองข้อมูล';
+}
+async function restoreBackup(file){
+  let data;
+  try{ data=JSON.parse(await file.text()); }catch(e){ toast('อ่านไฟล์นี้ไม่ได้ เลือกไฟล์สำรองที่ลงท้ายด้วย .json'); return; }
+  if(!data || data.app!=='wan-la-wi' || !data.clips){ toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของวันละวิ'); return; }
+  const entries=Object.entries(data.clips); let added=0, skipped=0;
+  for(let i=0;i<entries.length;i++){
+    const [d,c]=entries[i];
+    $('#stats').textContent=`กำลังกู้คืน ${i+1}/${entries.length}`;
+    if(state.index.includes(d)){ skipped++; continue; }
+    const {thumb,...clip}=c;
+    if(!(await sset('clip:'+d,clip))){ toast('พื้นที่เก็บข้อมูลเต็ม กู้คืนได้ '+added+' คลิป'); break; }
+    const m=monthOf(d), th=await getThumbs(m); th[d]={t:thumb||'',n:clip.note||''}; await sset('thumbs:'+m,th);
+    state.index.push(d); added++;
+  }
+  state.index.sort(); await sset('index',state.index);
+  renderStats(); toast(`กู้คืนแล้ว ${added} คลิป` + (skipped?` ข้าม ${skipped} วันที่มีคลิปอยู่แล้ว`:''));
+}
+document.querySelectorAll('#bkSeg button').forEach(b=>b.onclick=()=>{
+  bkRange=b.dataset.r; bkFile=null; $('#bkReady').hidden=true;
+  document.querySelectorAll('#bkSeg button').forEach(x=>x.classList.toggle('on',x===b));
+});
+$('#bkMake').onclick=buildBackup;
+$('#bkShare').onclick=async()=>{ if(!bkFile) return; if(await shareToDrive(bkFile.blob,bkFile.name,'application/json')) toast('ส่งไฟล์สำรองแล้ว'); await markBackedUp(); };
+$('#bkDl').onclick=async()=>{ if(!bkFile) return; downloadBlob(bkFile.blob,bkFile.name); await markBackedUp(); };
+$('#bkIn').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) await restoreBackup(f); });
+$('#movieShare').onclick=async()=>{ if(!state.movie) return; if(await shareToDrive(state.movie.blob,state.movie.name,state.movie.blob.type)) toast('ส่งหนังแล้ว'); };
+
+/* ---------- boot ---------- */
+(async()=>{
+  if(backend==='idb'){
+    try{ await db(); }catch(e){ backend='mem'; hasStore=false; }
+    // Ask the browser not to clear our data when space runs low
+    try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+  }
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+  if(!hasStore){
+    $('#memBanner').textContent='เบราว์เซอร์นี้เก็บข้อมูลไม่ได้ (เช่น โหมดไม่ระบุตัวตน) คลิปจะหายเมื่อปิดหน้า';
+    $('#memBanner').hidden=false;
+  }
+  const s=await sget('settings'); if(s) Object.assign(state.settings,s);
+  state.index=(await sget('index'))||[];
+  const t=todayKey(); $('#toDate').value=t; $('#fromDate').value=t.slice(0,7)+'-01';
+  renderSettings(); renderStats(); renderDay();
+})();
+</script>
+</body>
+</html>
